@@ -1,0 +1,51 @@
+<launch>
+    <!-- Gazebo sets /use_sim_time. Leave the running ROS session's clock alone by default. -->
+    <arg name="use_sim_time" default="inherit" doc="inherit, true (Gazebo), or false (wall time)"/>
+    <group if="$(eval arg('use_sim_time') != 'inherit')">
+        <param name="/use_sim_time" type="bool" value="$(arg use_sim_time)"/>
+    </group>
+
+    <arg name="eye_on_hand" default="true" doc="Whether the camera is mounted on the robot end-effector"/>
+    <arg name="namespace_prefix" default="d1_550_calib" doc="Namespace prefix for calibration"/>
+    <arg name="robot_base_frame" default="base_link" doc="Robot base frame"/>
+    <arg name="robot_effector_frame" default="Empty_Link6" doc="Robot end-effector frame"/>
+    <arg name="tracking_base_frame" default="d435_color_optical_frame" doc="Camera optical frame"/>
+    <arg name="tracking_marker_frame" default="aruco_marker_frame" doc="AR marker frame"/>
+    <arg name="freehand_robot_movement" default="true" doc="Allow freehand robot movement"/>
+    <arg name="move_group_namespace" default="/" doc="Move group namespace"/>
+    <arg name="move_group" default="d1550arm" doc="Move group name"/>
+    <arg name="start_aruco" default="true" doc="Start the bundled launch's ArUco detector; false for an external Tag detector"/>
+    <arg name="start_rviz" default="true"/>
+    <arg name="start_sampling_gui" default="true"/>
+    <!-- The robot model already publishes the D435 optical frames. -->
+    <arg name="publish_dummy" default="false" doc="Opt in only when tracking_base_frame has no other TF publisher"/>
+
+    <node if="$(arg start_aruco)" pkg="aruco_ros" type="single" name="aruco_single">
+        <remap from="/camera_info" to="/d435/color/camera_info" />
+        <remap from="/image" to="/d435/color/image_raw" />
+
+        <param name="image_is_rectified" value="True"/>
+        <param name="marker_size" value="0.1"/>
+        <param name="marker_id" value="4"/>
+        <param name="dictionary" value="DICT_5X5_250"/>
+        <param name="camera_frame" value="$(arg tracking_base_frame)"/>
+        <param name="marker_frame" value="$(arg tracking_marker_frame)"/>
+    </node>
+
+    <include file="$(find easy_handeye)/launch/calibrate.launch">
+        <arg name="eye_on_hand" value="$(arg eye_on_hand)"/>
+        <arg name="publish_dummy" value="$(arg publish_dummy)"/>
+        <arg name="start_rviz" value="$(arg start_rviz)"/>
+        <arg name="start_sampling_gui" value="$(arg start_sampling_gui)"/>
+        <arg name="namespace_prefix" value="$(arg namespace_prefix)"/>
+
+        <arg name="robot_base_frame" value="$(arg robot_base_frame)"/>
+        <arg name="robot_effector_frame" value="$(arg robot_effector_frame)"/>
+        <arg name="tracking_base_frame" value="$(arg tracking_base_frame)"/>
+        <arg name="tracking_marker_frame" value="$(arg tracking_marker_frame)"/>
+        <arg name="freehand_robot_movement" value="$(arg freehand_robot_movement)"/>
+
+        <arg name="move_group_namespace" value="$(arg move_group_namespace)"/>
+        <arg name="move_group" value="$(arg move_group)"/>
+    </include>
+</launch>

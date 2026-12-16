@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- MoveIt options -->
+  <arg name="pipeline" default="ompl" doc="Planning pipeline to use with MoveIt"/>
+
+  <arg name="use_rviz" default="true"/>
+  <!-- Gazebo options -->
+  <arg name="gazebo_gui" default="true" doc="Start Gazebo GUI"/>
+  <arg name="paused" default="false" doc="Start Gazebo paused"/>
+  <arg name="world_name" default="$(find d1550arm_moveit_config)/worlds/pick.world" doc="Gazebo world file"/>
+  <arg name="spawn_robot" default="true" doc="Spawn robot from URDF"/>
+  <arg name="world_pose" default="-x 0 -y 0 -z 0 -R 0 -P 0 -Y 0" doc="Pose to spawn the robot at"/>
+  <arg name="normalized_joint_states_topic" default="/joint_states_normalized" doc="Normalized joint states consumed by MoveIt in Gazebo"/>
+
+  <!-- Launch Gazebo and spawn the robot -->
+  <include file="$(dirname)/gazebo.launch" pass_all_args="true">
+    <!-- Spawn looking at the work surface so a preview needs no movement. -->
+    <arg name="initial_joint_positions" value="-J Joint5 1.55"/>
+    <arg name="reset_home" value="false"/>
+  </include>
+
+  <arg name="spawn_demo_object" default="true" doc="Spawn a demo grasp object in Gazebo"/>
+  <arg name="demo_object_model" default="$(find d1550arm_moveit_config)/config/demo_block.sdf" doc="SDF model for the demo grasp object"/>
+  <arg name="demo_object_pose" default="-x 0.2829859675163783 -y 0.015942057570002426 -z 0.1430136757581113 -R -0.003006418791 -P 0.000394729697 -Y -0.003262955222" doc="Pose of the demo grasp object"/>
+
+  <node if="$(arg spawn_demo_object)" name="spawn_demo_object" pkg="gazebo_ros" type="spawn_model"
+        args="-sdf -file $(arg demo_object_model) -model demo_block $(arg demo_object_pose)"
+        respawn="false" output="screen" />
+
+  <!-- Launch MoveIt -->
+  <include file="$(dirname)/demo.launch" pass_all_args="true">
+    <!-- robot_description is loaded by gazebo.launch, to enable Gazebo features -->
+    <arg name="load_robot_description" value="false" />
+    <arg name="moveit_controller_manager" value="simple" />
+    <arg name="joint_states_topic" value="$(arg normalized_joint_states_topic)" />
+  </include>
+  <!-- Wait for the simulated trajectory controller's two-second goal window. -->
+  <param name="/move_group/trajectory_execution/allowed_goal_duration_margin" value="2.5"/>
+</launch>

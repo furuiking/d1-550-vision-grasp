@@ -1,0 +1,11 @@
+moveit_setup_assistant_config:
+  URDF:
+    package: d1_550_description
+    relative_path: urdf/d1_550_description.urdf
+    xacro_args: ""
+  SRDF:
+    relative_path: config/d1_550_description.srdf
+  CONFIG:
+    author_name: furuiking
+    author_email: 265284539+furuiking@users.noreply.github.com
+    generated_timestamp: 1772713485

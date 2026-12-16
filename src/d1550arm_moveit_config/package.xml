@@ -1,0 +1,59 @@
+<package>
+
+  <name>d1550arm_moveit_config</name>
+  <version>0.3.0</version>
+  <description>
+     An automatically generated package with all the configuration and launch files for using the d1_550_description with the MoveIt Motion Planning Framework
+  </description>
+  <author email="265284539+furuiking@users.noreply.github.com">furuiking</author>
+  <maintainer email="265284539+furuiking@users.noreply.github.com">furuiking</maintainer>
+
+  <license>BSD</license>
+
+  <url type="website">http://moveit.ros.org/</url>
+  <url type="bugtracker">https://github.com/moveit/moveit/issues</url>
+  <url type="repository">https://github.com/moveit/moveit</url>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <run_depend>moveit_ros_move_group</run_depend>
+  <run_depend>moveit_fake_controller_manager</run_depend>
+  <run_depend>moveit_kinematics</run_depend>
+  <run_depend>moveit_planners</run_depend>
+  <run_depend>moveit_ros_visualization</run_depend>
+  <run_depend>moveit_setup_assistant</run_depend>
+  <run_depend>moveit_simple_controller_manager</run_depend>
+  <run_depend>joint_state_publisher</run_depend>
+  <run_depend>joint_state_publisher_gui</run_depend>
+  <run_depend>robot_state_publisher</run_depend>
+  <run_depend>rviz</run_depend>
+  <run_depend>tf2_ros</run_depend>
+  <run_depend>tf2_geometry_msgs</run_depend>
+  <run_depend>gazebo_ros</run_depend>
+  <run_depend>aruco_ros</run_depend>
+  <run_depend>xacro</run_depend>
+  <run_depend>geometry_msgs</run_depend>
+  <run_depend>moveit_commander</run_depend>
+  <run_depend>rospy</run_depend>
+  <run_depend>sensor_msgs</run_depend>
+  <run_depend>easy_handeye</run_depend>
+  <run_depend>realsense2_description</run_depend>
+  <run_depend>gazebo_plugins</run_depend>
+  <run_depend>gazebo_ros_control</run_depend>
+  <run_depend>controller_manager</run_depend>
+  <run_depend>controller_manager_msgs</run_depend>
+  <run_depend>joint_state_controller</run_depend>
+  <run_depend>joint_trajectory_controller</run_depend>
+  <run_depend>position_controllers</run_depend>
+  <run_depend>std_msgs</run_depend>
+  <run_depend>python3-numpy</run_depend>
+  <run_depend>d1_550_description</run_depend>
+  <run_depend>ggcnn</run_depend>
+  <run_depend>actionlib</run_depend>
+  <run_depend>control_msgs</run_depend>
+  <run_depend>trajectory_msgs</run_depend>
+  <run_depend>gazebo_msgs</run_depend>
+  <run_depend>std_srvs</run_depend>
+
+
+</package>

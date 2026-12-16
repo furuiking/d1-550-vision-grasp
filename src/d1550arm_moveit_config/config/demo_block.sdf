@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="demo_block">
+    <static>false</static>
+    <allow_auto_disable>true</allow_auto_disable>
+    <pose>0 0 0 0 0 0</pose>
+    <link name="body">
+      <gravity>true</gravity>
+      <inertial>
+        <mass>0.08</mass>
+        <inertia>
+          <ixx>6.307138193333e-06</ixx>
+          <iyy>6.293084403333e-05</iyy>
+          <izz>6.225988717333e-05</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry>
+          <box>
+            <size>0.094426 0.02056 0.022877</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.0</mu>
+              <mu2>1.0</mu2>
+            </ode>
+          </friction>
+          <bounce>
+            <restitution_coefficient>0.0</restitution_coefficient>
+            <threshold>1e+06</threshold>
+          </bounce>
+          <contact>
+            <ode>
+              <kp>1e+06</kp>
+              <kd>10.0</kd>
+              <max_vel>0.0</max_vel>
+              <min_depth>0.0001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <box>
+            <size>0.094426 0.02056 0.022877</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.75 0.15 0.1 1</ambient>
+          <diffuse>0.9 0.2 0.15 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,19 @@
+controller_list:
+  - name: fake_d1550arm_controller
+    type: $(arg fake_execution_type)
+    joints:
+      - Joint1
+      - Joint2
+      - Joint3
+      - Joint4
+      - Joint5
+      - Joint6
+  - name: fake_hand_controller
+    type: $(arg fake_execution_type)
+    joints:
+      - Joint_L
+initial:  # Define initial robot poses per group
+  - group: d1550arm
+    pose: arm_home
+  - group: hand
+    pose: hand_open

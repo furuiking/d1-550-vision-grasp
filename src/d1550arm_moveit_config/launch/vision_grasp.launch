@@ -1,0 +1,18 @@
+<launch>
+  <arg name="model_file" default="$(optenv GGCNN_MODEL_FILE)"/>
+  <arg name="execute" default="false"/>
+  <arg name="min_quality" default="0.5"/>
+  <arg name="wrist_height" default="0.116"/>
+  <arg name="lift" default="0.08"/>
+  <arg name="place_dy" default="0.08"/>
+  <include file="$(find ggcnn)/launch/ggcnn_service.launch">
+    <arg name="model_file" value="$(arg model_file)"/>
+  </include>
+  <node name="vision_grasp_demo" pkg="d1550arm_moveit_config" type="vision_grasp.py" output="screen" required="true">
+    <param name="execute" value="$(arg execute)" type="bool"/>
+    <param name="min_quality" value="$(arg min_quality)"/>
+    <param name="wrist_height" value="$(arg wrist_height)"/>
+    <param name="lift" value="$(arg lift)"/>
+    <param name="place_dy" value="$(arg place_dy)"/>
+  </node>
+</launch>

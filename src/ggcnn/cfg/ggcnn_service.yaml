@@ -1,0 +1,12 @@
+ggcnn_service:
+  capture_timeout: 5.0
+  min_grasp_width: 0.005
+  center_block: true
+  camera:
+    info_topic: /d435/depth/camera_info
+    depth_topic: /d435/depth/image_raw
+    camera_frame: d435_depth_optical_frame
+    crop_size: 460
+    crop_y_offset: 0
+    min_depth: 0.15
+    max_depth: 1.0

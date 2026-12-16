@@ -1,0 +1,7 @@
+<launch>
+  <arg name="model_file" default="$(optenv GGCNN_MODEL_FILE)"/>
+  <rosparam command="load" file="$(find ggcnn)/cfg/ggcnn_service.yaml"/>
+  <node name="ggcnn_service" pkg="ggcnn" type="ggcnn_service.py" output="screen">
+    <env name="GGCNN_MODEL_FILE" value="$(arg model_file)"/>
+  </node>
+</launch>

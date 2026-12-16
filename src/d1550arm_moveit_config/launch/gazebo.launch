@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Use simulation time from Gazebo -->
+  <param name="/use_sim_time" value="true" />
+
+  <!-- Gazebo options -->
+  <arg name="gazebo_gui" default="true" doc="Start Gazebo GUI"/>
+  <arg name="paused" default="false" doc="Start Gazebo paused"/>
+  <arg name="world_name" default="worlds/empty.world" doc="Gazebo world file"/>
+  <arg name="spawn_robot" default="true" doc="Spawn robot model from robot_description"/>
+  <arg name="world_pose" default="-x 0 -y 0 -z 0 -R 0 -P 0 -Y 0" doc="Pose to spawn the robot at"/>
+  <arg name="initial_joint_positions" default=" -J Joint1 0 -J Joint2 0 -J Joint3 0 -J Joint4 0 -J Joint5 0 -J Joint6 0 -J Joint_L 0 -J Joint_R 0" doc="Initial joint configuration of the robot (defaults to arm_home)"/>
+  <arg name="robot_xacro" default="$(find d1550arm_moveit_config)/config/d1_550_with_camera.xacro" doc="Robot xacro used for Gazebo and TF publication"/>
+  <arg name="raw_joint_states_topic" default="/joint_states" doc="Raw joint states produced by Gazebo controllers"/>
+  <arg name="normalized_joint_states_topic" default="/joint_states_normalized" doc="Joint states normalized for MoveIt/state publication"/>
+
+  <!-- Start Gazebo paused to allow the controllers to pickup the initial pose -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch" pass_all_args="true">
+    <arg name="world_name" value="$(arg world_name)"/>
+    <arg name="gui" value="$(arg gazebo_gui)"/>
+    <arg name="paused" value="true"/>
+  </include>
+
+  <!-- Set the robot urdf on the parameter server -->
+  <param name="robot_description" command="$(find xacro)/xacro $(arg robot_xacro)" />
+  <!-- Unpause the simulation after loading the robot model -->
+  <arg name="unpause" value="$(eval '' if arg('paused') else '-unpause')" />
+
+  <!-- Spawn the robot in Gazebo -->
+  <node if="$(arg spawn_robot)" name="spawn_gazebo_model" pkg="gazebo_ros" type="spawn_model" args="-urdf -param robot_description -model robot $(arg unpause) $(arg world_pose) $(arg initial_joint_positions)"
+    respawn="false" output="screen" />
+
+  <!-- Load the controller parameters onto the parameter server -->
+  <rosparam file="$(find d1550arm_moveit_config)/config/gazebo_controllers.yaml" />
+
+  <!-- Spawn the Gazebo ROS controllers once. ros_controllers.launch also
+       spawns arm/hand controllers, so including it here would duplicate them. -->
+  <node name="gazebo_controller_spawner" pkg="controller_manager" type="spawner" respawn="false" output="screen"
+    args="--timeout 60 joint_state_controller d1550arm_controller hand_controller joint_r_mimic_controller" />
+
+  <arg name="reset_home" default="false"/>
+  <node if="$(eval arg('spawn_robot') and arg('reset_home'))" name="set_arm_home_once" pkg="d1550arm_moveit_config" type="set_arm_home_once.py" output="screen" respawn="false">
+    <param name="command_topic" value="/d1550arm_controller/command" />
+    <param name="controller_name" value="d1550arm_controller" />
+    <param name="list_service" value="/controller_manager/list_controllers" />
+    <param name="wait_timeout" value="30.0" />
+    <param name="wait_poll" value="0.2" />
+    <param name="settle_delay" value="0.5" />
+    <param name="duration" value="2.0" />
+    <param name="publish_retries" value="3" />
+    <rosparam param="joint_names">[Joint1, Joint2, Joint3, Joint4, Joint5, Joint6]</rosparam>
+    <rosparam param="positions">[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]</rosparam>
+  </node>
+
+  <!-- Keep right finger physically synchronized in Gazebo while hand planning stays 1-DOF. -->
+  <node name="gripper_mimic_node" pkg="d1550arm_moveit_config" type="gripper_mimic_node.py" output="screen" respawn="true">
+    <param name="source_joint" value="Joint_L" />
+    <param name="command_topic" value="/joint_r_mimic_controller/command" />
+    <param name="deadband" value="0.00001" />
+  </node>
+
+  <node if="$(arg spawn_robot)" name="normalize_joint_states" pkg="d1550arm_moveit_config" type="normalize_joint_states.py" output="screen" respawn="true">
+    <param name="input_topic" value="$(arg raw_joint_states_topic)" />
+    <param name="output_topic" value="$(arg normalized_joint_states_topic)" />
+  </node>
+
+  <!-- Given the published joint states, publish tf for the robot links -->
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" respawn="true" output="screen">
+    <remap from="/joint_states" to="$(arg normalized_joint_states_topic)" />
+  </node>
+
+</launch>

@@ -1,0 +1,59 @@
+# Publish joint states
+joint_state_controller:
+  type: joint_state_controller/JointStateController
+  publish_rate: 50
+
+# Arm position controller
+d1550arm_controller:
+  type: position_controllers/JointTrajectoryController
+  joints:
+    - Joint1
+    - Joint2
+    - Joint3
+    - Joint4
+    - Joint5
+    - Joint6
+  constraints:
+    goal_time: 2.0
+    stopped_velocity_tolerance: 0.1
+    Joint1: {trajectory: 0.25, goal: 0.03}
+    Joint2: {trajectory: 0.25, goal: 0.03}
+    Joint3: {trajectory: 0.25, goal: 0.03}
+    Joint4: {trajectory: 0.25, goal: 0.03}
+    Joint5: {trajectory: 0.25, goal: 0.03}
+    Joint6: {trajectory: 0.25, goal: 0.03}
+  stop_trajectory_duration: 1.0
+  state_publish_rate: 25
+  action_monitor_rate: 10
+
+# Hand position controller
+hand_controller:
+  type: position_controllers/JointTrajectoryController
+  joints:
+    - Joint_L
+  constraints:
+    goal_time: 0.5
+    stopped_velocity_tolerance: 0.02
+    Joint_L: {trajectory: 0.01, goal: 0.003}
+  stop_trajectory_duration: 0.5
+  state_publish_rate: 25
+  action_monitor_rate: 10
+
+# Gazebo-side mimic controller for the right finger.
+joint_r_mimic_controller:
+  type: position_controllers/JointPositionController
+  joint: Joint_R
+  pid: {p: 80.0, i: 0.0, d: 0.8}
+
+# Simulated position controllers, tuned for the supplied model only.
+
+gazebo_ros_control:
+  pid_gains:
+    Joint1: {p: 130, i: 0.0, d: 3.0}
+    Joint2: {p: 180, i: 0.0, d: 5.0}
+    Joint3: {p: 140, i: 0.0, d: 2.4}
+    Joint4: {p: 10, i: 0.0, d: 0.14}
+    Joint5: {p: 28, i: 0.0, d: 0.45}
+    Joint6: {p: 6, i: 0.0, d: 0.05}
+    Joint_L: {p: 1500, i: 0.0, d: 22.0}
+    Joint_R: {p: 1500, i: 0.0, d: 22.0}
